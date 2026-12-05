@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep LoveGuard screens in feature modules with individual TanStack leaf routes and route-specific metadata; this shares the visual system without merging public URLs.
+- The current app is a client-only demonstration: deterministic safety rules live in a pure module and must be labeled simulated, because no real AI or account service is connected.
+- Store only explicitly authorized, excerpt-redacted analysis indicators in the in-memory provider; this keeps raw messages and images private and makes session-only retention transparent.
+- Use consent as an enforced argument to conversation analysis, not just a visual checkbox, so every caller must honor the privacy boundary.

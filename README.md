@@ -1,24 +1,38 @@
-# loveguard 2.0
+# LoveGuard 2.0
 
-Implement exactly the screenshot and nothing else
+O LoveGuard é um app educativo para reconhecer sinais de golpes em relacionamentos digitais e saber como agir. O protótipo foi criado no [Lovable](https://lovable.dev/projects/68576f84-1bf7-474d-909a-1f55ccf262a7) e reúne jornada guiada, simulador de conversas, Desconfiômetro e orientações de privacidade e ajuda. Os resultados das ferramentas são simulados.
 
-This project was built with [Lovable](https://lovable.dev).
+## Como abrir no computador
 
-## Build with Lovable
+1. Instale o Git e o Node.js 22.12 ou superior. O npm vem com o Node.js.
+2. Entre no GitHub com uma conta que tenha acesso ao repositório. Abra o terminal e execute:
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/68576f84-1bf7-474d-909a-1f55ccf262a7).
+   ```sh
+   git clone https://github.com/beatrizcairesdf-cloud/loveguard-2.0.git
+   cd loveguard-2.0
+   npm install
+   npm run dev
+   ```
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+   Se você baixou o projeto em ZIP, extraia os arquivos, abra o terminal na pasta que contém o `package.json` e execute apenas os dois comandos do npm.
 
-## Development
+3. Abra o endereço **Local** que o terminal mostrar. Se o terminal mostrar apenas a raiz, acrescente `/entrar` para abrir a tela de login.
+4. Para explorar o protótipo sem criar uma conta, escolha **Testar demonstração sem cadastro**. Na tela seguinte, você pode começar a jornada guiada ou ir direto para o início.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Configuração local
+
+Se o app indicar que falta a configuração do Supabase, crie um arquivo `.env.local` na pasta do `package.json` com os valores públicos fornecidos pela equipe e reinicie o servidor de desenvolvimento.
+
+```dotenv
+VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=SUA_CHAVE_PUBLICA
+```
+
+Use a chave pública do projeto. Guarde chaves administrativas apenas no ambiente do servidor.
+
+## Testes e compilação
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm test
+npm run build
 ```

@@ -31,7 +31,10 @@ use the editor.
 
 ## Application architecture
 - Keep LoveGuard screens in feature modules with individual TanStack leaf routes and route-specific metadata; this shares the visual system without merging public URLs.
-- The current app is a client-only demonstration: deterministic safety rules live in a pure module and must be labeled simulated, because no real AI or account service is connected.
+- Accounts use Lovable Cloud while deterministic safety tools remain simulated; distinguish real authentication from educational indicators.
+- Keep app screens under the authenticated pathless layout without changing their public URLs; its client-only gate validates the user and redirects first-time accounts to the invitation.
+- Persist only profile fields and invitation display state; guided journey answers and checklists remain in component session state to protect sensitive selections.
+- Maintain one root session subscriber and clear query caches and analysis state on identity changes; this prevents protected data from surviving sign-out.
 - Store only explicitly authorized, excerpt-redacted analysis indicators in the in-memory provider; this keeps raw messages and images private and makes session-only retention transparent.
 - Use consent as an enforced argument to conversation analysis, not just a visual checkbox, so every caller must honor the privacy boundary.
 - Profile check outcomes live in the pure module profile-check.ts and never query real links; why: the prototype must stay simulated and private.

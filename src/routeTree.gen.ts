@@ -9,29 +9,27 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AjudaRouteImport } from './routes/ajuda'
-import { Route as DesconfiometroRouteImport } from './routes/desconfiometro'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EntrarRouteImport } from './routes/entrar'
-import { Route as HistoricoRouteImport } from './routes/historico'
-import { Route as PerfilRouteImport } from './routes/perfil'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as SimuladorRouteImport } from './routes/simulador'
-import { Route as VerificacaoRouteImport } from './routes/verificacao'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAjudaRouteImport } from './routes/_authenticated/ajuda'
+import { Route as AuthenticatedDesconfiometroRouteImport } from './routes/_authenticated/desconfiometro'
+import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
+import { Route as AuthenticatedJornadaRouteImport } from './routes/_authenticated/jornada'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedPrivacidadeRouteImport } from './routes/_authenticated/privacidade'
+import { Route as AuthenticatedSimuladorRouteImport } from './routes/_authenticated/simulador'
+import { Route as AuthenticatedVerificacaoRouteImport } from './routes/_authenticated/verificacao'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AjudaRoute = AjudaRouteImport.update({
-  id: '/ajuda',
-  path: '/ajuda',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesconfiometroRoute = DesconfiometroRouteImport.update({
-  id: '/desconfiometro',
-  path: '/desconfiometro',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntrarRoute = EntrarRouteImport.update({
@@ -39,135 +37,171 @@ const EntrarRoute = EntrarRouteImport.update({
   path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HistoricoRoute = HistoricoRouteImport.update({
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAjudaRoute = AuthenticatedAjudaRouteImport.update({
+  id: '/ajuda',
+  path: '/ajuda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDesconfiometroRoute =
+  AuthenticatedDesconfiometroRouteImport.update({
+    id: '/desconfiometro',
+    path: '/desconfiometro',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
   id: '/historico',
   path: '/historico',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const PerfilRoute = PerfilRouteImport.update({
+const AuthenticatedJornadaRoute = AuthenticatedJornadaRouteImport.update({
+  id: '/jornada',
+  path: '/jornada',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SimuladorRoute = SimuladorRouteImport.update({
+const AuthenticatedPrivacidadeRoute =
+  AuthenticatedPrivacidadeRouteImport.update({
+    id: '/privacidade',
+    path: '/privacidade',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSimuladorRoute = AuthenticatedSimuladorRouteImport.update({
   id: '/simulador',
   path: '/simulador',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const VerificacaoRoute = VerificacaoRouteImport.update({
-  id: '/verificacao',
-  path: '/verificacao',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AuthenticatedVerificacaoRoute =
+  AuthenticatedVerificacaoRouteImport.update({
+    id: '/verificacao',
+    path: '/verificacao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/ajuda': typeof AjudaRoute
-  '/desconfiometro': typeof DesconfiometroRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/auth': typeof AuthRoute
   '/entrar': typeof EntrarRoute
-  '/historico': typeof HistoricoRoute
-  '/perfil': typeof PerfilRoute
-  '/privacidade': typeof PrivacidadeRoute
-  '/simulador': typeof SimuladorRoute
-  '/verificacao': typeof VerificacaoRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/ajuda': typeof AuthenticatedAjudaRoute
+  '/desconfiometro': typeof AuthenticatedDesconfiometroRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
+  '/jornada': typeof AuthenticatedJornadaRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/privacidade': typeof AuthenticatedPrivacidadeRoute
+  '/simulador': typeof AuthenticatedSimuladorRoute
+  '/verificacao': typeof AuthenticatedVerificacaoRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/ajuda': typeof AjudaRoute
-  '/desconfiometro': typeof DesconfiometroRoute
+  '/auth': typeof AuthRoute
   '/entrar': typeof EntrarRoute
-  '/historico': typeof HistoricoRoute
-  '/perfil': typeof PerfilRoute
-  '/privacidade': typeof PrivacidadeRoute
-  '/simulador': typeof SimuladorRoute
-  '/verificacao': typeof VerificacaoRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/ajuda': typeof AuthenticatedAjudaRoute
+  '/desconfiometro': typeof AuthenticatedDesconfiometroRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
+  '/jornada': typeof AuthenticatedJornadaRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/privacidade': typeof AuthenticatedPrivacidadeRoute
+  '/simulador': typeof AuthenticatedSimuladorRoute
+  '/verificacao': typeof AuthenticatedVerificacaoRoute
+  '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/ajuda': typeof AjudaRoute
-  '/desconfiometro': typeof DesconfiometroRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/entrar': typeof EntrarRoute
-  '/historico': typeof HistoricoRoute
-  '/perfil': typeof PerfilRoute
-  '/privacidade': typeof PrivacidadeRoute
-  '/simulador': typeof SimuladorRoute
-  '/verificacao': typeof VerificacaoRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/ajuda': typeof AuthenticatedAjudaRoute
+  '/_authenticated/desconfiometro': typeof AuthenticatedDesconfiometroRoute
+  '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
+  '/_authenticated/jornada': typeof AuthenticatedJornadaRoute
+  '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/privacidade': typeof AuthenticatedPrivacidadeRoute
+  '/_authenticated/simulador': typeof AuthenticatedSimuladorRoute
+  '/_authenticated/verificacao': typeof AuthenticatedVerificacaoRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
+    | '/entrar'
+    | '/reset-password'
     | '/ajuda'
     | '/desconfiometro'
-    | '/entrar'
     | '/historico'
+    | '/jornada'
     | '/perfil'
     | '/privacidade'
     | '/simulador'
     | '/verificacao'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
+    | '/auth'
+    | '/entrar'
+    | '/reset-password'
     | '/ajuda'
     | '/desconfiometro'
-    | '/entrar'
     | '/historico'
+    | '/jornada'
     | '/perfil'
     | '/privacidade'
     | '/simulador'
     | '/verificacao'
+    | '/'
   id:
     | '__root__'
-    | '/'
-    | '/ajuda'
-    | '/desconfiometro'
+    | '/_authenticated'
+    | '/auth'
     | '/entrar'
-    | '/historico'
-    | '/perfil'
-    | '/privacidade'
-    | '/simulador'
-    | '/verificacao'
+    | '/reset-password'
+    | '/_authenticated/ajuda'
+    | '/_authenticated/desconfiometro'
+    | '/_authenticated/historico'
+    | '/_authenticated/jornada'
+    | '/_authenticated/perfil'
+    | '/_authenticated/privacidade'
+    | '/_authenticated/simulador'
+    | '/_authenticated/verificacao'
+    | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AjudaRoute: typeof AjudaRoute
-  DesconfiometroRoute: typeof DesconfiometroRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   EntrarRoute: typeof EntrarRoute
-  HistoricoRoute: typeof HistoricoRoute
-  PerfilRoute: typeof PerfilRoute
-  PrivacidadeRoute: typeof PrivacidadeRoute
-  SimuladorRoute: typeof SimuladorRoute
-  VerificacaoRoute: typeof VerificacaoRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ajuda': {
-      id: '/ajuda'
-      path: '/ajuda'
-      fullPath: '/ajuda'
-      preLoaderRoute: typeof AjudaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/desconfiometro': {
-      id: '/desconfiometro'
-      path: '/desconfiometro'
-      fullPath: '/desconfiometro'
-      preLoaderRoute: typeof DesconfiometroRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entrar': {
@@ -177,54 +211,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/historico': {
-      id: '/historico'
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ajuda': {
+      id: '/_authenticated/ajuda'
+      path: '/ajuda'
+      fullPath: '/ajuda'
+      preLoaderRoute: typeof AuthenticatedAjudaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/desconfiometro': {
+      id: '/_authenticated/desconfiometro'
+      path: '/desconfiometro'
+      fullPath: '/desconfiometro'
+      preLoaderRoute: typeof AuthenticatedDesconfiometroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/historico': {
+      id: '/_authenticated/historico'
       path: '/historico'
       fullPath: '/historico'
-      preLoaderRoute: typeof HistoricoRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/perfil': {
-      id: '/perfil'
+    '/_authenticated/jornada': {
+      id: '/_authenticated/jornada'
+      path: '/jornada'
+      fullPath: '/jornada'
+      preLoaderRoute: typeof AuthenticatedJornadaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
       path: '/perfil'
       fullPath: '/perfil'
-      preLoaderRoute: typeof PerfilRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/privacidade': {
-      id: '/privacidade'
+    '/_authenticated/privacidade': {
+      id: '/_authenticated/privacidade'
       path: '/privacidade'
       fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedPrivacidadeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/simulador': {
-      id: '/simulador'
+    '/_authenticated/simulador': {
+      id: '/_authenticated/simulador'
       path: '/simulador'
       fullPath: '/simulador'
-      preLoaderRoute: typeof SimuladorRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSimuladorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/verificacao': {
-      id: '/verificacao'
+    '/_authenticated/verificacao': {
+      id: '/_authenticated/verificacao'
       path: '/verificacao'
       fullPath: '/verificacao'
-      preLoaderRoute: typeof VerificacaoRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedVerificacaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAjudaRoute: typeof AuthenticatedAjudaRoute
+  AuthenticatedDesconfiometroRoute: typeof AuthenticatedDesconfiometroRoute
+  AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
+  AuthenticatedJornadaRoute: typeof AuthenticatedJornadaRoute
+  AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedPrivacidadeRoute: typeof AuthenticatedPrivacidadeRoute
+  AuthenticatedSimuladorRoute: typeof AuthenticatedSimuladorRoute
+  AuthenticatedVerificacaoRoute: typeof AuthenticatedVerificacaoRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAjudaRoute: AuthenticatedAjudaRoute,
+  AuthenticatedDesconfiometroRoute: AuthenticatedDesconfiometroRoute,
+  AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
+  AuthenticatedJornadaRoute: AuthenticatedJornadaRoute,
+  AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedPrivacidadeRoute: AuthenticatedPrivacidadeRoute,
+  AuthenticatedSimuladorRoute: AuthenticatedSimuladorRoute,
+  AuthenticatedVerificacaoRoute: AuthenticatedVerificacaoRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AjudaRoute: AjudaRoute,
-  DesconfiometroRoute: DesconfiometroRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   EntrarRoute: EntrarRoute,
-  HistoricoRoute: HistoricoRoute,
-  PerfilRoute: PerfilRoute,
-  PrivacidadeRoute: PrivacidadeRoute,
-  SimuladorRoute: SimuladorRoute,
-  VerificacaoRoute: VerificacaoRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

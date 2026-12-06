@@ -9,7 +9,6 @@ import {
   LockKeyhole,
   UserRound,
   ArrowUpRight,
-  Menu,
   X,
   ChevronRight,
   Sprout,
@@ -18,6 +17,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { Analysis } from "./safety";
+import { useSessionUser } from "./session";
 export const navItems = [
   { to: "/", label: "Início", icon: House },
   { to: "/simulador", label: "Simulador", icon: MessagesSquare },
@@ -46,12 +46,14 @@ export function Logo() {
 }
 export function Shell({ children }: { children: ReactNode }) {
   const location = useLocation();
+  const user = useSessionUser();
   const [menu, setMenu] = useState(false);
-  if (location.pathname === "/entrar") return <>{children}</>;
+  if (location.pathname === "/entrar" || location.pathname === "/reset-password" || !user)
+    return <>{children}</>;
   const activeLabel =
     navItems.find((n) => n.to === location.pathname)?.label ??
     extraLabels[location.pathname] ??
-    "Histórico";
+    (location.pathname === "/jornada" ? "Jornada guiada" : "Histórico");
   return (
     <div className="app-shell">
       <aside className={`sidebar ${menu ? "is-open" : ""}`}>
@@ -109,7 +111,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="top-actions">
             <span className="demo-badge">
               <span />
-              Modo demonstração
+              Ferramentas simuladas
             </span>
             <Link to="/ajuda" className="header-help" aria-label="Central de Ajuda">
               <LifeBuoy />
@@ -147,10 +149,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <LifeBuoy />
           <span>Ajuda</span>
         </Link>
-        <Button variant="ghost" onClick={() => setMenu(true)} aria-label="Abrir menu">
-          <Menu />
-          <span>Menu</span>
-        </Button>
+        <Link to="/perfil" className={location.pathname === "/perfil" ? "active" : ""}>
+          <UserRound />
+          <span>Perfil</span>
+        </Link>
       </nav>
     </div>
   );

@@ -111,6 +111,11 @@ export function Home() {
           se conectar.
         </p>
       </div>
+      <Button variant="outline" className="journey-shortcut" asChild>
+        <Link to="/jornada">
+          <Sparkles /> Jornada guiada <ArrowRight />
+        </Link>
+      </Button>
       <section aria-label="Inspirações para conexões seguras">
         <div className="section-title">
           <h2>Mais cuidado em cada conexão</h2>

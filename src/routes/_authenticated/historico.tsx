@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SavedHistory } from "@/features/loveguard/tools";
 import { pageMeta } from "@/features/loveguard/metadata";
-export const Route = createFileRoute("/historico")({
+export const Route = createFileRoute("/_authenticated/historico")({
   head: () =>
     pageMeta(
       "Histórico de análises",

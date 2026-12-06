@@ -8,3 +8,9 @@
 - [x] Main menu without "Acesso rápido" and "Verificação de Perfis"
 - [x] Home keeps its "Acesso rápido" card section (owner confirmed: menu entry only)
 - [x] Verificação de Perfis screen stays in the app, reachable from home (owner confirmed)
+- [ ] Login/cadastro real e entrada com Google antes do app, com nome e preferências privados
+- [ ] Convite da jornada uma vez por conta e atalho na tela inicial
+- [ ] Jornada guiada: caminhos 1 e 2
+- [ ] Jornada guiada: caminho 3 completo, respostas temporárias, navegação reversível e plano de proteção
+- [ ] Topo fixo e navegação inferior sem botão Menu
+- [ ] Testes dos novos fluxos

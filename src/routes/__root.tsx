@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GuardProvider } from "@/features/loveguard/context";
 import { Shell } from "@/features/loveguard/shared";
+import { SessionProvider, useSessionUser } from "@/features/loveguard/session";
 
 function NotFoundComponent() {
   return (
@@ -133,11 +134,20 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <GuardProvider>
-        <Shell>
-          <Outlet />
-        </Shell>
-      </GuardProvider>
+      <SessionProvider>
+        <SessionContent />
+      </SessionProvider>
     </QueryClientProvider>
+  );
+}
+
+function SessionContent() {
+  const user = useSessionUser();
+  return (
+    <GuardProvider key={user?.id ?? "signed-out"}>
+      <Shell>
+        <Outlet />
+      </Shell>
+    </GuardProvider>
   );
 }

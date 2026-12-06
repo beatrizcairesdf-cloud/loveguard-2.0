@@ -3,10 +3,8 @@ import {
   Heart,
   Shield,
   House,
-  Sparkles,
   MessagesSquare,
   LifeBuoy,
-  ScanFace,
   MessageCircleWarning,
   LockKeyhole,
   UserRound,
@@ -21,14 +19,15 @@ import { Button } from "@/components/ui/button";
 import type { Analysis } from "./safety";
 export const navItems = [
   { to: "/", label: "Início", icon: House },
-  { to: "/", hash: "acesso-rapido", label: "Acesso rápido", icon: Sparkles },
   { to: "/simulador", label: "Simulador", icon: MessagesSquare },
   { to: "/desconfiometro", label: "Desconfiômetro", icon: MessageCircleWarning },
-  { to: "/verificacao", label: "Verificação de Perfis", icon: ScanFace },
   { to: "/privacidade", label: "Proteção de Privacidade", icon: LockKeyhole },
   { to: "/ajuda", label: "Central de Ajuda", icon: LifeBuoy },
   { to: "/perfil", label: "Meu Perfil", icon: UserRound },
 ] as const;
+
+// Páginas que continuam acessíveis por outros caminhos, mas não têm item de menu.
+const extraLabels: Record<string, string> = { "/verificacao": "Verificação de Perfis" };
 export function Logo() {
   return (
     <span className="brand">
@@ -47,7 +46,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [menu, setMenu] = useState(false);
   if (location.pathname === "/entrar") return <>{children}</>;
-  const active = navItems.find((n) => n.to === location.pathname);
+  const activeLabel =
+    navItems.find((n) => n.to === location.pathname)?.label ??
+    extraLabels[location.pathname] ??
+    "Histórico";
   return (
     <div className="app-shell">
       <aside className={`sidebar ${menu ? "is-open" : ""}`}>
@@ -70,15 +72,12 @@ export function Shell({ children }: { children: ReactNode }) {
               key={item.label}
               to={item.to}
               activeProps={{ className: "" }}
-              {...("hash" in item ? { hash: item.hash } : {})}
-              className={`nav-link ${location.pathname === item.to && !("hash" in item) ? "active" : ""}`}
+              className={`nav-link ${location.pathname === item.to ? "active" : ""}`}
               onClick={() => setMenu(false)}
             >
               <item.icon />
               <span>{item.label}</span>
-              {location.pathname === item.to && !("hash" in item) && (
-                <ChevronRight className="nav-arrow" />
-              )}
+              {location.pathname === item.to && <ChevronRight className="nav-arrow" />}
             </Link>
           ))}
         </nav>
@@ -103,7 +102,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="breadcrumbs">
             <span>LoveGuard</span>
             <ChevronRight />
-            <strong>{active?.label ?? "Histórico"}</strong>
+            <strong>{activeLabel}</strong>
           </div>
           <div className="top-actions">
             <span className="demo-badge">

@@ -42,6 +42,10 @@
   --destructive: oklch(0.54 0.19 25);
   --border: oklch(0.91 0.013 65);
   --raspberry: oklch(0.52 0.124 356);
+  --raspberry-deep: oklch(0.42 0.13 356);
+  --on-raspberry: oklch(0.969 0.03 80);
+  --on-raspberry-soft: oklch(0.969 0.03 80 / 0.8);
+  --on-raspberry-line: oklch(0.969 0.03 80 / 0.24);
   --green: oklch(0.55 0.18 138);
   --green-soft: oklch(0.95 0.03 138);
   --yellow: oklch(0.53 0.12 80);
@@ -112,8 +116,8 @@ select:focus-visible {
   position: fixed;
   inset: 0 auto 0 0;
   width: 256px;
-  background: var(--cream);
-  border-right: 1px solid var(--border);
+  background: linear-gradient(170deg, var(--raspberry) 0%, var(--raspberry-deep) 100%);
+  border-right: 1px solid var(--on-raspberry-line);
   display: flex;
   flex-direction: column;
   padding: 36px 22px 24px;
@@ -127,7 +131,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--primary);
+  color: var(--on-raspberry);
   font-size: 21px;
   font-weight: 800;
   line-height: 1.25;
@@ -141,7 +145,7 @@ select:focus-visible {
   font-size: 9px;
   font-weight: 500;
   margin-top: 6px;
-  color: var(--raspberry);
+  color: var(--on-raspberry-soft);
 }
 .brand-symbol {
   position: relative;
@@ -158,13 +162,13 @@ select:focus-visible {
   height: 16px;
   top: 12px;
   left: 11px;
-  fill: var(--raspberry);
-  stroke: var(--raspberry);
+  fill: var(--on-raspberry);
+  stroke: var(--on-raspberry);
 }
 .nav-caption {
   font-size: 9px;
   font-weight: 700;
-  color: var(--muted-foreground);
+  color: var(--on-raspberry-soft);
   margin: 0 14px 18px;
 }
 .side-nav {
@@ -179,7 +183,7 @@ select:focus-visible {
   min-height: 46px;
   padding: 11px 13px;
   font-size: 12px;
-  color: var(--muted-foreground);
+  color: var(--on-raspberry-soft);
   border-radius: 8px;
   transition: background 0.2s;
 }
@@ -189,12 +193,12 @@ select:focus-visible {
   stroke-width: 1.6;
 }
 .nav-link:hover {
-  background: var(--accent);
-  color: var(--primary);
+  background: var(--on-raspberry-line);
+  color: var(--on-raspberry);
 }
 .nav-link.active {
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--on-raspberry);
+  color: var(--primary);
   font-weight: 600;
 }
 .nav-link .nav-arrow {
@@ -206,11 +210,11 @@ select:focus-visible {
   padding-top: 44px;
 }
 .sidebar-quote {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--on-raspberry-line);
   padding: 24px 12px;
 }
 .sidebar-quote > svg {
-  color: var(--raspberry);
+  color: var(--on-raspberry);
   width: 28px;
   height: 28px;
   margin-bottom: 13px;
@@ -218,12 +222,12 @@ select:focus-visible {
 .sidebar-quote p {
   font-family: var(--font-display);
   font-size: 17px;
-  color: var(--primary);
+  color: var(--on-raspberry);
   line-height: 1.6;
 }
 .sidebar-quote small {
   display: block;
-  color: var(--muted-foreground);
+  color: var(--on-raspberry-soft);
   margin-top: 10px;
   font-size: 10px;
 }
@@ -231,8 +235,8 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 9px;
-  color: var(--muted-foreground);
+  font-size: 10px;
+  color: var(--on-raspberry);
   justify-content: center;
 }
 .privacy-foot svg {
@@ -325,6 +329,7 @@ select:focus-visible {
 .mobile-nav,
 .menu-close {
   display: none;
+  color: var(--on-raspberry);
 }
 .welcome-row {
   display: flex;

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/features/loveguard/shared";
+import { LoginLayout } from "@/features/loveguard/account";
 import { pageMeta } from "@/features/loveguard/metadata";
 export const Route = createFileRoute("/reset-password")({
   head: () => pageMeta("Redefinir senha", "Defina uma nova senha para sua conta LoveGuard."),
@@ -19,8 +19,7 @@ function ResetPassword() {
     if (recovery) void supabase.auth.getUser().then(({ data }) => setValid(Boolean(data.user)));
   }, []);
   return (
-    <div className="login-page">
-      <Logo />
+    <LoginLayout>
       <form
         className="login-form"
         onSubmit={async (e) => {
@@ -82,6 +81,6 @@ function ResetPassword() {
           <Link to="/entrar">Voltar para entrar</Link>
         </Button>
       </form>
-    </div>
+    </LoginLayout>
   );
 }

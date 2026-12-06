@@ -12,15 +12,10 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  analyzeConversation,
-  redactPrivacy,
-  reviewPrivacy,
-  type Analysis,
-} from "./safety";
+import { analyzeConversation, redactPrivacy, reviewPrivacy, type Analysis } from "./safety";
 import { DemoNote, PageHeading, Result, riskLabels } from "./shared";
 import { useGuard } from "./context";
-export { Profiles } from "./profiles";
+import { appLink } from "./demo-navigation";
 export function Analyzer() {
   const [text, setText] = useState("");
   const [consent, setConsent] = useState(false);
@@ -337,7 +332,7 @@ export function Privacy() {
     </div>
   );
 }
-export function SavedHistory() {
+export function SavedHistory({ demo = false }: { demo?: boolean }) {
   const { records, remove } = useGuard();
   const [open, setOpen] = useState<string | null>(null);
   return (
@@ -358,7 +353,7 @@ export function SavedHistory() {
           <p>Você ainda não salvou nenhuma análise.</p>
           <div className="form-actions justify-center">
             <Button asChild>
-              <Link to="/desconfiometro">Analisar uma conversa</Link>
+              <Link {...appLink("/desconfiometro", demo)}>Analisar uma conversa</Link>
             </Button>
           </div>
         </div>

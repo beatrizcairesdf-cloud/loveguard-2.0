@@ -7,49 +7,51 @@ import {
   History,
   MessagesSquare,
   MessageCircleWarning,
-  ScanFace,
   Lightbulb,
-  LifeBuoy,
+  CircleHelp,
   LockKeyhole,
   ChevronRight,
   ArrowUpRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolLink } from "./shared";
-import protection from "@/assets/love-protection.webp.asset.json";
-import relationships from "@/assets/love-relationships.webp.asset.json";
-import privacy from "@/assets/love-privacy.webp.asset.json";
-import profiles from "@/assets/love-profiles.webp.asset.json";
-import social from "@/assets/love-social.webp.asset.json";
+import { appLink } from "./demo-navigation";
+import { journeyDescription } from "./journey-rules";
+import protection from "@/assets/love-protection.webp";
+import relationships from "@/assets/love-relationships.webp";
+import privacy from "@/assets/love-privacy.webp";
+import social from "@/assets/love-social.webp";
 const slides = [
   {
-    image: protection.url,
+    image: protection,
     tag: "MAIS INFORMAÇÃO, MENOS RISCOS",
     title: "Seu coração merece proteção.",
+    mobileTitle: "Proteção contra golpes virtuais",
+    description: "Reconheça pedidos e promessas que merecem atenção.",
     to: "/desconfiometro",
   },
   {
-    image: relationships.url,
+    image: relationships,
     tag: "CONEXÕES CONSCIENTES",
     title: "Conecte-se. Sem abrir mão de você.",
+    mobileTitle: "Converse com mais segurança",
+    description: "Perceba quando alguém tenta apressar suas decisões.",
     to: "/simulador",
   },
   {
-    image: privacy.url,
+    image: privacy,
     tag: "SUA PRIVACIDADE IMPORTA",
     title: "Seus dados, seus limites.",
+    mobileTitle: "Seus dados sob seu controle",
+    description: "Pense antes de compartilhar informações pessoais.",
     to: "/privacidade",
   },
   {
-    image: profiles.url,
-    tag: "OLHE ALÉM DO PERFIL",
-    title: "Observe os sinais com calma.",
-    to: "/verificacao",
-  },
-  {
-    image: social.url,
+    image: social,
     tag: "SEGURANÇA NAS REDES",
     title: "Compartilhe momentos. Não seus riscos.",
+    mobileTitle: "Cuide do que compartilha",
+    description: "Escolha quem pode ver suas informações nas redes.",
     to: "/ajuda",
   },
 ] as const;
@@ -71,23 +73,42 @@ const tips = [
     text: "Não compartilhe senhas ou códigos de autenticação, mesmo com quem parece confiável.",
   },
 ];
-export function Home() {
+function slideSpacing(track: HTMLDivElement) {
+  const first = track.children[0] as HTMLElement | undefined;
+  const next = track.children[1] as HTMLElement | undefined;
+  return first && next ? next.offsetLeft - first.offsetLeft : track.clientWidth;
+}
+
+export function Home({ demo = false }: { demo?: boolean }) {
   const rail = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
+  const [lastSlide, setLastSlide] = useState(slides.length - 1);
   const [tip, setTip] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setTip((n) => (n + 1) % tips.length), 12000);
-    return () => clearInterval(id);
+    const track = rail.current;
+    if (!track) return;
+    const syncBounds = () => {
+      const spacing = slideSpacing(track);
+      if (spacing <= 0) return;
+      const max = Math.round((track.scrollWidth - track.clientWidth) / spacing);
+      setLastSlide(max);
+      setSlide(Math.min(max, Math.round(track.scrollLeft / spacing)));
+    };
+    syncBounds();
+    const observer = new ResizeObserver(syncBounds);
+    observer.observe(track);
+    return () => observer.disconnect();
   }, []);
   function move(index: number) {
-    const target = Math.max(0, Math.min(index, 4));
-    const child = rail.current?.children.item(target);
-    if (child instanceof HTMLElement && rail.current)
-      rail.current.scrollTo({
-        left: child.offsetLeft - (rail.current.children.item(0) as HTMLElement).offsetLeft,
-        behavior: "smooth",
-      });
-    setSlide(target);
+    const track = rail.current;
+    if (!track) return;
+    const target = Math.max(0, Math.min(index, lastSlide));
+    track.scrollTo({
+      left: target * slideSpacing(track),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
   const currentTip = tips[tip] ?? tips[0];
   return (
@@ -97,7 +118,7 @@ export function Home() {
           <Sparkles />
           Que bom ter você por aqui.
         </span>
-        <Link to="/historico" className="small-link">
+        <Link {...appLink("/historico", demo)} className="small-link">
           <History />
           Meu histórico <ChevronRight />
         </Link>
@@ -111,21 +132,28 @@ export function Home() {
           se conectar.
         </p>
       </div>
-      <Button variant="outline" className="journey-shortcut" asChild>
-        <Link to="/jornada">
-          <Sparkles /> Jornada guiada <ArrowRight />
-        </Link>
-      </Button>
       <section aria-label="Inspirações para conexões seguras">
-        <div className="section-title">
+        <div className="section-title carousel-heading">
           <h2>Mais cuidado em cada conexão</h2>
-          <div className="carousel-controls">
+        </div>
+        <div className="carousel-stage">
+          <div
+            className="carousel-controls"
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                move(slide + (event.key === "ArrowLeft" ? -1 : 1));
+              }
+            }}
+          >
             <Button
               variant="outline"
               size="icon"
               aria-label="Ilustração anterior"
               onClick={() => move(slide - 1)}
-              disabled={slide === 0}
+              aria-disabled={slide === 0}
+              aria-controls="guias-seguranca"
             >
               <ArrowLeft />
             </Button>
@@ -134,55 +162,64 @@ export function Home() {
               size="icon"
               aria-label="Próxima ilustração"
               onClick={() => move(slide + 1)}
-              disabled={slide === 4}
+              aria-disabled={slide === lastSlide}
+              aria-controls="guias-seguranca"
             >
               <ArrowRight />
             </Button>
           </div>
+          <div
+            id="guias-seguranca"
+            className="carousel"
+            ref={rail}
+            onScroll={() => {
+              const track = rail.current;
+              if (!track) return;
+              const spacing = slideSpacing(track);
+              if (spacing > 0)
+                setSlide(Math.min(lastSlide, Math.round(track.scrollLeft / spacing)));
+            }}
+          >
+            {slides.map((s) => (
+              <Link className="slide" key={s.title} {...appLink(s.to, demo)}>
+                <img src={s.image} alt="" />
+                <div className="slide-copy">
+                  <small className="slide-desktop-label">{s.tag}</small>
+                  <small className="slide-mobile-label">Guia rápido</small>
+                  <h3>
+                    <span className="slide-desktop-label">{s.title}</span>
+                    <span className="slide-mobile-label">{s.mobileTitle}</span>
+                  </h3>
+                  <p className="slide-mobile-label">{s.description}</p>
+                  <ArrowUpRight />
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-        <div
-          className="carousel"
-          ref={rail}
-          onScroll={() => {
-            const el = rail.current;
-            const first = el?.children.item(0);
-            if (el && first instanceof HTMLElement)
-              setSlide(
-                Math.min(
-                  4,
-                  Math.round(
-                    el.scrollLeft / (first.clientWidth + (window.innerWidth <= 760 ? 12 : 18)),
-                  ),
-                ),
-              );
-          }}
-        >
-          {slides.map((s) => (
-            <Link className="slide" key={s.title} to={s.to}>
-              <img
-                src={s.image}
-                alt={`${s.tag.toLowerCase()}: ilustração de mulher sem traços faciais`}
-              />
-              <div className="slide-copy">
-                <small>{s.tag}</small>
-                <h3>{s.title}</h3>
-                <ArrowUpRight />
-              </div>
-            </Link>
-          ))}
-        </div>
-        <div className="carousel-dots" aria-label="Posição do carrossel">
-          {slides.map((s, i) => (
+        <p className="sr-only" role="status">
+          Ilustração {slide + 1} de {slides.length}: {slides[slide]?.mobileTitle}
+        </p>
+        <div className="carousel-dots" role="group" aria-label="Posição do carrossel">
+          {slides.slice(0, lastSlide + 1).map((s, i) => (
             <Button
               key={s.title}
               variant="ghost"
               className={slide === i ? "selected" : ""}
-              aria-label={`Ir para ilustração ${i + 1}`}
-              aria-current={slide === i}
+              aria-label={`Ir para ilustração ${i + 1}: ${s.mobileTitle}`}
+              aria-current={slide === i ? "true" : undefined}
               onClick={() => move(i)}
             />
           ))}
         </div>
+      </section>
+      <section className="journey-entry" aria-label="Jornada guiada">
+        <Button className="journey-shortcut" asChild>
+          <Link {...appLink("/jornada", demo)} aria-describedby="journey-intro">
+            <Sparkles /> Jornada guiada <ArrowRight />
+          </Link>
+        </Button>
+        <p id="journey-intro">{journeyDescription}</p>
       </section>
       <section className="quick-section" id="acesso-rapido">
         <div className="section-title">
@@ -193,7 +230,7 @@ export function Home() {
           <Sparkles size={18} />
         </div>
         <div className="quick-grid">
-          <ToolLink to="/simulador" icon={MessagesSquare} title="Simulador">
+          <ToolLink to="/simulador" icon={MessagesSquare} title="Simulador" demo={demo}>
             Pratique como identificar situações suspeitas em uma conversa.
           </ToolLink>
           <ToolLink
@@ -201,11 +238,9 @@ export function Home() {
             icon={MessageCircleWarning}
             title="Desconfiômetro"
             tone="rose"
+            demo={demo}
           >
             Analise mensagens e reconheça possíveis sinais de alerta.
-          </ToolLink>
-          <ToolLink to="/verificacao" icon={ScanFace} title="Verificação de Perfis" tone="green">
-            Confira indicadores que merecem um olhar mais atento.
           </ToolLink>
         </div>
       </section>
@@ -217,7 +252,7 @@ export function Home() {
           </div>
           <div className="tip-band">
             <Lightbulb />
-            <div>
+            <div aria-live="polite">
               <strong>{currentTip?.title}</strong>
               <p>{currentTip?.text}</p>
             </div>
@@ -236,15 +271,15 @@ export function Home() {
             <h2>Você não precisa lidar com isso só.</h2>
           </div>
           <div className="support-links">
-            <Link to="/ajuda">
-              <LifeBuoy />
+            <Link {...appLink("/ajuda", demo)}>
+              <CircleHelp />
               <span>
                 <strong>Central de Ajuda</strong>
                 <small>Orientação e acolhimento para o próximo passo.</small>
               </span>
               <ChevronRight />
             </Link>
-            <Link to="/privacidade">
+            <Link {...appLink("/privacidade", demo)}>
               <LockKeyhole />
               <span>
                 <strong>Proteção de Privacidade</strong>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LifeBuoy } from "lucide-react";
+import { CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoNote, PageHeading } from "./shared";
 const topics = [
@@ -84,7 +84,7 @@ export function Help() {
         enviado. Não substitui apoio profissional ou atendimento de emergência.
       </DemoNote>
       <Button disabled={!text.trim()} onClick={respond}>
-        <LifeBuoy />
+        <CircleHelp />
         Receber orientação
       </Button>
       {answer && (

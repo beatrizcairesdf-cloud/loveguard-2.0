@@ -1,65 +1,75 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
-  Heart,
   Shield,
   House,
   MessagesSquare,
-  LifeBuoy,
+  CircleHelp,
   MessageCircleWarning,
   LockKeyhole,
   UserRound,
   ArrowUpRight,
   X,
   ChevronRight,
-  Sprout,
-  ScanFace,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { Analysis } from "./safety";
 import { useSessionUser } from "./session";
+import { appLink, demoScreenForPath, type DemoScreen } from "./demo-navigation";
+import { AccessibilitySettings, ThemeToggle } from "./theme";
 export const navItems = [
   { to: "/", label: "Início", icon: House },
   { to: "/simulador", label: "Simulador", icon: MessagesSquare },
   { to: "/desconfiometro", label: "Desconfiômetro", icon: MessageCircleWarning },
   { to: "/privacidade", label: "Proteção de Privacidade", icon: LockKeyhole },
-  { to: "/verificacao", label: "Verificação de Perfis", icon: ScanFace },
-  { to: "/ajuda", label: "Central de Ajuda", icon: LifeBuoy },
+  { to: "/ajuda", label: "Central de Ajuda", icon: CircleHelp },
   { to: "/perfil", label: "Meu Perfil", icon: UserRound },
 ] as const;
 
-// Páginas que continuam acessíveis por outros caminhos, mas não têm item de menu.
-const extraLabels: Record<string, string> = { "/verificacao": "Verificação de Perfis" };
 export function Logo() {
   return (
-    <span className="brand">
-      <span className="brand-symbol">
-        <Shield />
-        <Heart />
-      </span>
-      <span>
-        LOVE<span className="brand-light">GUARD</span>
-        <small>Conecte-se com confiança.</small>
-      </span>
-    </span>
+    <img className="brand" src="/loveguard-logo.png" alt="LoveGuard" width={1584} height={993} />
   );
 }
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children, demoScreen }: { children: ReactNode; demoScreen?: DemoScreen }) {
   const location = useLocation();
   const user = useSessionUser();
   const [menu, setMenu] = useState(false);
-  if (location.pathname === "/entrar" || location.pathname === "/reset-password" || !user)
+  const main = useRef<HTMLElement>(null);
+  const page = demoScreen ?? location.pathname;
+  const previousPage = useRef(page);
+
+  useEffect(() => {
+    if (previousPage.current !== page) {
+      previousPage.current = page;
+      main.current?.focus({ preventScroll: true });
+    }
+  }, [page]);
+  if (
+    !demoScreen &&
+    (location.pathname === "/entrar" || location.pathname === "/reset-password" || !user)
+  )
     return <>{children}</>;
+  const demo = Boolean(demoScreen);
+  const sidebarItems = navItems.map((item) => ({
+    ...item,
+    target: appLink(item.to, demo),
+    active: demoScreen ? demoScreenForPath[item.to] === demoScreen : item.to === location.pathname,
+  }));
   const activeLabel =
-    navItems.find((n) => n.to === location.pathname)?.label ??
-    extraLabels[location.pathname] ??
-    (location.pathname === "/jornada" ? "Jornada guiada" : "Histórico");
+    sidebarItems.find((item) => item.active)?.label ??
+    (demoScreen === "jornada" || location.pathname === "/jornada" ? "Jornada guiada" : "Histórico");
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#conteudo-principal">
+        Pular para o conteúdo
+      </a>
       <aside className={`sidebar ${menu ? "is-open" : ""}`}>
-        <Link to="/" className="brand-link" onClick={() => setMenu(false)}>
-          <Logo />
-        </Link>
+        <div className="sidebar-brand">
+          <Link {...appLink("/", demo)} className="brand-link" onClick={() => setMenu(false)}>
+            <Logo />
+          </Link>
+        </div>
         <Button
           className="menu-close"
           variant="ghost"
@@ -70,40 +80,30 @@ export function Shell({ children }: { children: ReactNode }) {
           <X />
         </Button>
         <div className="nav-caption">SEU ESPAÇO SEGURO</div>
-        <nav className="side-nav">
-          {navItems.map((item) => (
+        <nav className="side-nav" aria-label="Menu principal">
+          {sidebarItems.map((item) => (
             <Link
               key={item.label}
-              to={item.to}
+              {...item.target}
               activeProps={{ className: "" }}
-              className={`nav-link ${location.pathname === item.to ? "active" : ""}`}
+              className={`nav-link ${item.active ? "active" : ""}`}
+              aria-current={item.active ? "page" : undefined}
               onClick={() => setMenu(false)}
             >
               <item.icon />
               <span>{item.label}</span>
-              {location.pathname === item.to && <ChevronRight className="nav-arrow" />}
+              {item.active && <ChevronRight className="nav-arrow" />}
             </Link>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-quote">
-            <Sprout />
-            <p>
-              O melhor cuidado começa
-              <br />
-              com você.
-            </p>
-            <small>Seu ritmo. Suas escolhas.</small>
-          </div>
-          <span className="privacy-foot">
-            <LockKeyhole /> Sua privacidade vem primeiro
-          </span>
-        </div>
       </aside>
       {menu && <div className="menu-backdrop" onClick={() => setMenu(false)} />}
       <div className="app-body">
         <header className="topbar">
-          <div className="breadcrumbs">
+          <Link {...appLink("/", demo)} className="mobile-brand" aria-label="LoveGuard — início">
+            <span className="brand-symbol" aria-hidden="true" />
+          </Link>
+          <div className="breadcrumbs" aria-hidden="true">
             <span>LoveGuard</span>
             <ChevronRight />
             <strong>{activeLabel}</strong>
@@ -111,48 +111,65 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="top-actions">
             <span className="demo-badge">
               <span />
-              Ferramentas simuladas
+              {demoScreen ? "Demonstração" : "Ferramentas simuladas"}
             </span>
-            <Link to="/ajuda" className="header-help" aria-label="Central de Ajuda">
-              <LifeBuoy />
+            <Link
+              {...appLink("/ajuda", demo)}
+              className="header-help"
+              aria-label="Central de Ajuda"
+            >
+              <CircleHelp aria-hidden="true" />
             </Link>
-            <Link to="/perfil" className="user-avatar" aria-label="Meu Perfil">
-              <UserRound />
-            </Link>
+            <ThemeToggle />
+            <AccessibilitySettings />
+            {demoScreen ? (
+              <Button variant="outline" className="demo-sign-in" asChild>
+                <Link to="/entrar" search={{}}>
+                  <span>
+                    Entrar<span className="demo-sign-in-detail"> na minha conta</span>
+                  </span>
+                </Link>
+              </Button>
+            ) : (
+              <Link to="/perfil" className="user-avatar" aria-label="Meu Perfil">
+                <UserRound />
+              </Link>
+            )}
           </div>
         </header>
-        <main className="main-content">{children}</main>
+        <main id="conteudo-principal" className="main-content" ref={main} tabIndex={-1}>
+          {children}
+        </main>
         <footer className="page-footer">
           <span>
             <Shield /> Cuidado, informação e escolhas conscientes.
           </span>
-          <span>LoveGuard © 2026</span>
         </footer>
       </div>
-      <nav className="mobile-nav">
-        <Link to="/" className={location.pathname === "/" ? "active" : ""}>
-          <House />
-          <span>Início</span>
-        </Link>
-        <Link to="/simulador" className={location.pathname === "/simulador" ? "active" : ""}>
-          <MessagesSquare />
-          <span>Simulador</span>
-        </Link>
-        <Link
-          to="/desconfiometro"
-          className={location.pathname === "/desconfiometro" ? "active" : ""}
-        >
-          <Shield />
-          <span>Analisar</span>
-        </Link>
-        <Link to="/ajuda" className={location.pathname === "/ajuda" ? "active" : ""}>
-          <LifeBuoy />
-          <span>Ajuda</span>
-        </Link>
-        <Link to="/perfil" className={location.pathname === "/perfil" ? "active" : ""}>
-          <UserRound />
-          <span>Perfil</span>
-        </Link>
+      <nav className="mobile-nav" aria-label="Menu principal">
+        {sidebarItems
+          .filter((item) => item.to !== "/privacidade")
+          .map((item) => {
+            const Icon = item.to === "/desconfiometro" ? Shield : item.icon;
+            const label = {
+              "/": "Início",
+              "/simulador": "Simulador",
+              "/desconfiometro": "Analisar",
+              "/ajuda": "Ajuda",
+              "/perfil": "Perfil",
+            }[item.to];
+            return (
+              <Link
+                key={item.to}
+                {...item.target}
+                className={item.active ? "active" : ""}
+                aria-current={item.active ? "page" : undefined}
+              >
+                <Icon />
+                <span>{label}</span>
+              </Link>
+            );
+          })}
       </nav>
     </div>
   );
@@ -161,15 +178,17 @@ export function PageHeading({
   eyebrow,
   title,
   description,
+  focusable,
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  focusable?: boolean;
 }) {
   return (
     <div className="page-heading">
       <span className="eyebrow">{eyebrow}</span>
-      <h1>{title}</h1>
+      <h1 tabIndex={focusable ? -1 : undefined}>{title}</h1>
       <p>{description}</p>
     </div>
   );
@@ -223,15 +242,17 @@ export function ToolLink({
   title,
   children,
   tone = "plum",
+  demo = false,
 }: {
-  to: "/simulador" | "/desconfiometro" | "/verificacao";
+  to: "/simulador" | "/desconfiometro";
   icon: typeof Shield;
   title: string;
   children: ReactNode;
   tone?: string;
+  demo?: boolean;
 }) {
   return (
-    <Link to={to} className={`quick-card tone-${tone}`}>
+    <Link {...appLink(to, demo)} className={`quick-card tone-${tone}`}>
       <span className="tool-icon">
         <Icon />
       </span>

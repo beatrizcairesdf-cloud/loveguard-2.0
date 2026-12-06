@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GuardProvider } from "@/features/loveguard/context";
 import { Shell } from "@/features/loveguard/shared";
 import { SessionProvider, useSessionUser } from "@/features/loveguard/session";
+import { ThemeProvider } from "@/features/loveguard/theme";
 
 function NotFoundComponent() {
   return (
@@ -99,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
       },
       {
         rel: "stylesheet",
@@ -134,9 +135,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SessionProvider>
-        <SessionContent />
-      </SessionProvider>
+      <ThemeProvider>
+        <SessionProvider>
+          <SessionContent />
+        </SessionProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, ArrowRight, UserRound, History, Trash2, LogOut } from "lucide-react";
@@ -8,6 +8,34 @@ import { lovable } from "@/integrations/lovable";
 import { Logo, DemoNote, PageHeading } from "./shared";
 import { useGuard } from "./context";
 import { useSessionUser } from "./session";
+import { demoLink } from "./demo-navigation";
+import { AccessibilitySettings, ThemeToggle } from "./theme";
+
+export function LoginLayout({ children }: { children: ReactNode }) {
+  return (
+    <main className="login-page">
+      <div className="login-brand">
+        <Logo />
+        <span className="login-mobile-brand" role="img" aria-label="LoveGuard">
+          <span className="brand-symbol" aria-hidden="true" />
+        </span>
+        <div className="login-preferences">
+          <ThemeToggle />
+          <AccessibilitySettings />
+        </div>
+      </div>
+      <img
+        className="login-illustration"
+        src="/loveguard-login.jpg"
+        alt=""
+        width={1122}
+        height={1402}
+      />
+      {children}
+    </main>
+  );
+}
+
 export function Login() {
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [show, setShow] = useState(false);
@@ -16,11 +44,19 @@ export function Login() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousMode = useRef(mode);
   const user = useSessionUser();
   const navigate = useNavigate();
   useEffect(() => {
-    if (user) void navigate({ to: "/", replace: true });
+    if (user) void navigate({ to: "/", search: {}, replace: true });
   }, [user, navigate]);
+  useEffect(() => {
+    if (previousMode.current !== mode) {
+      previousMode.current = mode;
+      heading.current?.focus();
+    }
+  }, [mode]);
   async function submit() {
     setBusy(true);
     setMessage("");
@@ -63,8 +99,7 @@ export function Login() {
     }
   }
   return (
-    <div className="login-page">
-      <Logo />
+    <LoginLayout>
       <form
         className="login-form"
         onSubmit={(e) => {
@@ -72,7 +107,7 @@ export function Login() {
           void submit();
         }}
       >
-        <h1>
+        <h1 ref={heading} tabIndex={-1}>
           {mode === "login"
             ? "Que bom ter você aqui."
             : mode === "signup"
@@ -113,9 +148,23 @@ export function Login() {
         />
         {mode !== "reset" && (
           <>
-            <label className="field-label" htmlFor="password">
-              Senha
-            </label>
+            <div className="login-password-label">
+              <label className="field-label" htmlFor="password">
+                Senha
+              </label>
+              {mode === "login" && (
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => {
+                    setMode("reset");
+                    setMessage("");
+                  }}
+                >
+                  Esqueci minha senha
+                </Button>
+              )}
+            </div>
             <div className="password-field">
               <input
                 id="password"
@@ -124,8 +173,9 @@ export function Login() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Pelo menos 6 caracteres"
+                placeholder={mode === "signup" ? "Pelo menos 6 caracteres" : "Digite sua senha"}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                aria-describedby={mode === "signup" ? "password-requirements" : undefined}
               />
               <Button
                 type="button"
@@ -137,6 +187,11 @@ export function Login() {
                 {show ? <EyeOff /> : <Eye />}
               </Button>
             </div>
+            {mode === "signup" && (
+              <p id="password-requirements" className="field-hint">
+                Use pelo menos 6 caracteres.
+              </p>
+            )}
           </>
         )}
         <Button type="submit" disabled={busy} className="login-submit">
@@ -149,11 +204,9 @@ export function Login() {
                 : "Enviar link de recuperação"}
           <ArrowRight />
         </Button>
-        {message && (
-          <p className="status-message" role="status">
-            {message}
-          </p>
-        )}
+        <p className="status-message" role="status">
+          {message}
+        </p>
         {mode !== "reset" && (
           <>
             <div className="login-divider">ou</div>
@@ -206,30 +259,23 @@ export function Login() {
             </Button>
           </>
         )}
+        {mode === "login" && (
+          <Button variant="outline" className="login-demo" asChild>
+            <Link {...demoLink("jornada")}>Testar demonstração sem cadastro</Link>
+          </Button>
+        )}
         <div className="login-links">
           {mode === "login" ? (
-            <>
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => {
-                  setMode("reset");
-                  setMessage("");
-                }}
-              >
-                Esqueci minha senha
-              </Button>
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => {
-                  setMode("signup");
-                  setMessage("");
-                }}
-              >
-                Ainda não tem uma conta? Cadastre-se
-              </Button>
-            </>
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => {
+                setMode("signup");
+                setMessage("");
+              }}
+            >
+              Ainda não tem uma conta? Cadastre-se
+            </Button>
           ) : (
             <Button
               type="button"
@@ -244,7 +290,7 @@ export function Login() {
           )}
         </div>
       </form>
-    </div>
+    </LoginLayout>
   );
 }
 export function Profile() {

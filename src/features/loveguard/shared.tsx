@@ -5,6 +5,7 @@ import {
   MessagesSquare,
   CircleHelp,
   MessageCircleWarning,
+  ScanFace,
   LockKeyhole,
   UserRound,
   ArrowUpRight,
@@ -21,6 +22,7 @@ export const navItems = [
   { to: "/", label: "Início", icon: House },
   { to: "/simulador", label: "Simulador", icon: MessagesSquare },
   { to: "/desconfiometro", label: "Desconfiômetro", icon: MessageCircleWarning },
+  { to: "/verificacao", label: "Verificação de Perfis", icon: ScanFace },
   { to: "/privacidade", label: "Proteção de Privacidade", icon: LockKeyhole },
   { to: "/ajuda", label: "Central de Ajuda", icon: CircleHelp },
   { to: "/perfil", label: "Meu Perfil", icon: UserRound },
@@ -155,6 +157,7 @@ export function Shell({ children, demoScreen }: { children: ReactNode; demoScree
               "/": "Início",
               "/simulador": "Simulador",
               "/desconfiometro": "Analisar",
+              "/verificacao": "Perfis",
               "/ajuda": "Ajuda",
               "/perfil": "Perfil",
             }[item.to];
@@ -244,7 +247,7 @@ export function ToolLink({
   tone = "plum",
   demo = false,
 }: {
-  to: "/simulador" | "/desconfiometro";
+  to: "/simulador" | "/desconfiometro" | "/verificacao";
   icon: typeof Shield;
   title: string;
   children: ReactNode;

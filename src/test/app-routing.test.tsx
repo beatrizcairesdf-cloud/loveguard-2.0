@@ -44,15 +44,15 @@ describe("App routing", () => {
     expect(router.state.location.search).toMatchObject({ convite: true });
   });
 
-  it("directs old demo links to the journey decision and accepts explicit navigation", () => {
+  it("accepts demo navigation, including profile verification", () => {
     expect(getDemoScreen(true)).toBe("jornada");
     expect(getDemoScreen("inicio")).toBe("inicio");
     expect(getDemoScreen("simulador")).toBe("simulador");
-    expect(getDemoScreen("verificacao")).toBe("inicio");
+    expect(getDemoScreen("verificacao")).toBe("verificacao");
     expect(getDemoScreen("desconhecido")).toBeUndefined();
   });
 
-  it("sends the old profile verification page to Home", async () => {
+  it("opens profile verification inside the authenticated layout", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: "example-user" } }, error: null });
     mocks.getProfile.mockResolvedValue({
       data: { journey_invited_at: "2026-12-05T00:00:00Z" },
@@ -66,6 +66,6 @@ describe("App routing", () => {
 
     await router.load();
 
-    expect(router.state.location.pathname).toBe("/");
+    expect(router.state.location.pathname).toBe("/verificacao");
   });
 });

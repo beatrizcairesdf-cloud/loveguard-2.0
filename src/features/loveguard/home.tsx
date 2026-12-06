@@ -7,6 +7,7 @@ import {
   History,
   MessagesSquare,
   MessageCircleWarning,
+  ScanFace,
   Lightbulb,
   CircleHelp,
   LockKeyhole,
@@ -241,6 +242,15 @@ export function Home({ demo = false }: { demo?: boolean }) {
             demo={demo}
           >
             Analise mensagens e reconheça possíveis sinais de alerta.
+          </ToolLink>
+          <ToolLink
+            to="/verificacao"
+            icon={ScanFace}
+            title="Verificação de Perfis"
+            tone="rose"
+            demo={demo}
+          >
+            Observe indicadores demonstrativos sobre perfis públicos.
           </ToolLink>
         </div>
       </section>

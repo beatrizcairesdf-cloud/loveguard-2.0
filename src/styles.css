@@ -1497,7 +1497,7 @@ blockquote {
     left: 0;
     right: 0;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     background: var(--card);
     border-top: 1px solid var(--border);
     z-index: 40;

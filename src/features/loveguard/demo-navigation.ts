@@ -3,6 +3,7 @@ export const demoScreenForPath = {
   "/jornada": "jornada",
   "/simulador": "simulador",
   "/desconfiometro": "desconfiometro",
+  "/verificacao": "verificacao",
   "/privacidade": "privacidade",
   "/ajuda": "ajuda",
   "/perfil": "perfil",
@@ -18,7 +19,6 @@ export function demoLink(screen: DemoScreen) {
 
 export function getDemoScreen(value: unknown): DemoScreen | undefined {
   if (value === true || value === "true") return "jornada";
-  if (value === "verificacao") return "inicio";
   return Object.values(demoScreenForPath).find((screen) => screen === value);
 }
 

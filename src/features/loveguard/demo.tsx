@@ -8,6 +8,7 @@ import { Journey } from "./journey";
 import { DemoNote, PageHeading, Shell } from "./shared";
 import { Simulator } from "./simulator";
 import { Analyzer, Privacy, SavedHistory } from "./tools";
+import { Profiles } from "./profiles";
 
 function DemoProfile() {
   return (
@@ -39,6 +40,7 @@ export function Demo({ screen }: { screen: DemoScreen }) {
         {screen === "inicio" && <Home demo />}
         {screen === "simulador" && <Simulator />}
         {screen === "desconfiometro" && <Analyzer />}
+        {screen === "verificacao" && <Profiles />}
         {screen === "privacidade" && <Privacy />}
         {screen === "ajuda" && <Help />}
         {screen === "perfil" && <DemoProfile />}

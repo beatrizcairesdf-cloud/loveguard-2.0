@@ -7,4 +7,4 @@
 - [x] Safety tests and mobile/desktop verification
 - [x] Main menu without "Acesso rápido" and "Verificação de Perfis"
 - [x] Home keeps its "Acesso rápido" card section (owner confirmed: menu entry only)
-- [ ] Confirm scope: Verificação de Perfis screen stays reachable from home or is removed from the app
+- [x] Verificação de Perfis screen stays in the app, reachable from home (owner confirmed)

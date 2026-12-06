@@ -49,6 +49,15 @@ describe("Guided journey rules", () => {
       "Link suspeito",
     ]);
   });
+  it("prioritizes a possibly compromised device and unfamiliar charges", () => {
+    expect(protectionPlan([7, 3, 8, 6], undefined).map((x) => x.title)).toEqual([
+      "Proteger o aparelho",
+      "Movimentação desconhecida",
+      "Recuperar a conta",
+      "Foto ou vídeo íntimo",
+    ]);
+    expect(toggleIncident([6, 7, 8], 5)).toEqual([5]);
+  });
   it("shows immediate danger notice only for threats", () => {
     expect(safetyNotice(0)).toBe("Se houver perigo físico imediato, ligue 190.");
     expect(safetyNotice(1)).toBe(

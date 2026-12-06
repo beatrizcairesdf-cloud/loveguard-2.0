@@ -3,7 +3,7 @@ import { MessagesSquare, Send, RotateCcw, CheckCircle2, Shield } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { analyzeConversation, safeResponse } from "./safety";
 import { DemoNote, PageHeading } from "./shared";
-import avatar from "@/assets/love-relationships.webp.asset.json";
+import avatar from "@/assets/love-relationships.webp";
 const scenarios = [
   {
     name: "Pedido de dinheiro inesperado",
@@ -172,7 +172,7 @@ export function Simulator() {
       {phase === "chat" && (
         <div className="chat">
           <div className="chat-header">
-            <img className="user-avatar" src={avatar.url} alt="Personagem ilustrada sem rosto" />
+            <img className="user-avatar" src={avatar} alt="Personagem ilustrada sem rosto" />
             <div>
               <strong>Alex · personagem fictícia</strong>
               <small>
@@ -188,9 +188,15 @@ export function Simulator() {
               Encerrar
             </Button>
           </div>
-          <div className="chat-messages" ref={scroll} aria-live="polite">
+          <div
+            className="chat-messages"
+            ref={scroll}
+            role="log"
+            aria-label="Mensagens da conversa simulada"
+          >
             {messages.map((m, i) => (
               <div key={i} className={`bubble ${m.sender === "user" ? "user" : ""}`}>
+                <span className="sr-only">{m.sender === "user" ? "Você: " : "Alex: "}</span>
                 {m.text}
               </div>
             ))}
@@ -234,7 +240,10 @@ export function Simulator() {
                 Sinais que apareceram
               </strong>
               {analyzeConversation(
-                messages.filter((m) => m.sender === "character").map((m) => m.text).join(" "),
+                messages
+                  .filter((m) => m.sender === "character")
+                  .map((m) => m.text)
+                  .join(" "),
                 true,
               ).findings.map((finding) => (
                 <p key={finding.label}>• {finding.label}</p>

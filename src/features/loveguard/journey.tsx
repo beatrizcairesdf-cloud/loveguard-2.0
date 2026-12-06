@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -6,7 +6,7 @@ import {
   Copy,
   ShieldCheck,
   MessageCircle,
-  LifeBuoy,
+  CircleHelp,
   Check,
   AlertTriangle,
 } from "lucide-react";
@@ -21,8 +21,10 @@ import {
   helpQuestionCount,
   protectionPlan,
   safetyNotice,
+  journeyDescription,
 } from "./journey-rules";
 import { supabase } from "@/integrations/supabase/client";
+import { demoLink } from "./demo-navigation";
 
 const paths = [
   {
@@ -36,15 +38,20 @@ const paths = [
     icon: MessageCircle,
   },
   {
-    title: "Já compartilhei algo e preciso de ajuda",
-    text: "Veja quais passos pode tomar para proteger sua conta, seu dinheiro ou sua privacidade.",
-    icon: LifeBuoy,
+    title: "Preciso de ajuda com algo que aconteceu",
+    text: "Veja o que fazer se compartilhou algo, percebeu uma movimentação estranha ou recebeu uma ameaça.",
+    icon: CircleHelp,
   },
 ];
 const protectionChecks = [
   "Tomei meu tempo para decidir.",
   "Conferi a informação por um canal que eu já conheço.",
   "Pensei se me sinto à vontade para compartilhar e, se fiquei em dúvida, procurei alguém de confiança.",
+];
+const evidenceChecks = [
+  "Guardar os registros da conversa.",
+  "Anotar a data e o perfil.",
+  "Guardar os comprovantes e protocolos.",
 ];
 const doubtQuestions = [
   {
@@ -85,7 +92,7 @@ function Choices({
   onChange: (n: number) => void;
 }) {
   return (
-    <div className="journey-choices">
+    <div className="journey-choices" role="radiogroup" aria-labelledby="journey-question">
       {options.map((label, i) => (
         <label key={label} className={value === i ? "selected" : ""}>
           <input
@@ -100,7 +107,13 @@ function Choices({
     </div>
   );
 }
-export function Journey({ invitation = false }: { invitation?: boolean }) {
+export function Journey({
+  invitation = false,
+  demo = false,
+}: {
+  invitation?: boolean;
+  demo?: boolean;
+}) {
   const [invite, setInvite] = useState(invitation);
   const [path, setPath] = useState<number | null>(null);
   const [step, setStep] = useState(0);
@@ -112,16 +125,31 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
   const [incidents, setIncidents] = useState<number[]>([]);
   const [payment, setPayment] = useState<number | undefined>();
   const [threat, setThreat] = useState<number | undefined>();
+  const layout = useRef<HTMLDivElement>(null);
+  const screen = `${invite}:${path}:${step}`;
+  const previousScreen = useRef(screen);
   const navigate = useNavigate();
+  const homeLink = demo ? demoLink("inicio") : { to: "/" as const };
+  const helpLink = demo ? demoLink("ajuda") : { to: "/ajuda" as const };
+  useEffect(() => {
+    if (previousScreen.current !== screen) {
+      previousScreen.current = screen;
+      layout.current?.querySelector<HTMLElement>("h1")?.focus();
+    }
+  }, [screen]);
   function start(n: number) {
     setPath(n);
     setStep(0);
     setAnswers([]);
     setChecked([]);
     setCopied(false);
+    setError("");
+    setIncidents([]);
+    setPayment(undefined);
+    setThreat(undefined);
   }
   useEffect(() => {
-    if (!invitation) return;
+    if (!invitation || demo) return;
     let active = true;
     setBusy(true);
     void (async () => {
@@ -146,18 +174,19 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
     return () => {
       active = false;
     };
-  }, [invitation]);
+  }, [invitation, demo]);
   function dismiss(home: boolean) {
     setInvite(false);
-    if (home) void navigate({ to: "/" });
+    if (home) void navigate(homeLink);
   }
   if (invite)
     return (
-      <div className="journey-layout">
+      <div className="journey-layout" ref={layout}>
         <PageHeading
           eyebrow="NO SEU RITMO"
           title="Quer ajuda para escolher seu próximo passo?"
-          description="Você pode aprender a se proteger, entender uma situação que deixou você em dúvida ou descobrir o que fazer se já compartilhou algo. Você decide se quer começar agora."
+          description={`${journeyDescription} Você decide se quer começar agora.`}
+          focusable
         />
         <div className="form-actions">
           <Button disabled={busy || Boolean(error)} onClick={() => void dismiss(false)}>
@@ -176,8 +205,13 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
     );
   if (path === null)
     return (
-      <div className="journey-layout">
-        <PageHeading eyebrow="JORNADA GUIADA" title="O que você precisa hoje?" description="" />
+      <div className="journey-layout" ref={layout}>
+        <PageHeading
+          eyebrow="JORNADA GUIADA"
+          title="O que você precisa hoje?"
+          description=""
+          focusable
+        />
         <div className="journey-paths">
           {paths.map((p, i) => (
             <Button
@@ -196,7 +230,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
           ))}
         </div>
         <Button variant="link" asChild>
-          <Link to="/">Sair da jornada</Link>
+          <Link {...homeLink}>Sair da jornada</Link>
         </Button>
       </div>
     );
@@ -204,7 +238,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
   const guidance = conversationGuidance(answers[0] ?? 4, answers[1] ?? 2);
   const next = nextHelpStep(answers[2] ?? 3);
   return (
-    <div className="journey-layout">
+    <div className="journey-layout" ref={layout}>
       <Button variant="ghost" onClick={() => setPath(null)}>
         <ArrowLeft /> Escolher outro caminho
       </Button>
@@ -218,7 +252,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
                 <small>Exemplo fictício</small>“Você consegue me mandar um Pix hoje? Preciso
                 resolver isso rápido. Prefiro que fique entre nós.”
               </div>
-              <h1>
+              <h1 id="journey-question" tabIndex={-1}>
                 {step === 0
                   ? "O que nessa mensagem merece atenção?"
                   : "O que você faria nessa conversa?"}
@@ -261,7 +295,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
             </>
           ) : (
             <>
-              <h1>Meu checklist de proteção</h1>
+              <h1 tabIndex={-1}>Meu checklist de proteção</h1>
               <p>
                 Antes de enviar dinheiro ou compartilhar algo pessoal, você pode fazer estas três
                 checagens.
@@ -285,7 +319,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
               <div className="form-actions">
                 <Button onClick={() => start(0)}>Praticar de novo</Button>
                 <Button variant="outline" asChild>
-                  <Link to="/">Voltar ao início</Link>
+                  <Link {...homeLink}>Voltar ao início</Link>
                 </Button>
               </div>
             </>
@@ -297,7 +331,9 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
           {step < 3 ? (
             <>
               <p className="journey-progress">{step + 1} de 3</p>
-              <h1>{doubtQuestions[step]?.title}</h1>
+              <h1 id="journey-question" tabIndex={-1}>
+                {doubtQuestions[step]?.title}
+              </h1>
               <Choices
                 options={doubtQuestions[step]?.options ?? []}
                 value={answers[step]}
@@ -320,7 +356,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
             </>
           ) : (
             <>
-              <h1>O que você pode fazer agora</h1>
+              <h1 tabIndex={-1}>O que você pode fazer agora</h1>
               <p className="journey-feedback">{guidance.main}</p>
               <p>{guidance.extra}</p>
               <blockquote className="bubble journey-example">
@@ -353,8 +389,6 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
                     onClick={() => {
                       start(2);
                       setIncidents(next === "link" ? [4] : []);
-                      setPayment(undefined);
-                      setThreat(undefined);
                     }}
                   >
                     {next === "link" ? "Ver como me proteger" : "Ver meus próximos passos"}
@@ -362,7 +396,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
                   </Button>
                 )}
                 <Button variant="outline" asChild>
-                  <Link to="/">Voltar ao início</Link>
+                  <Link {...homeLink}>Voltar ao início</Link>
                 </Button>
               </div>
             </>
@@ -376,7 +410,19 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
           </p>
           {step === 0 ? (
             <>
-              <h1>O que aconteceu?</h1>
+              <h1 tabIndex={-1}>O que aconteceu?</h1>
+              <div className="journey-feedback safety-notice">
+                <AlertTriangle aria-hidden="true" />
+                <p>
+                  Em perigo físico imediato?{" "}
+                  <a className="underline" href="tel:190">
+                    Ligue 190.
+                  </a>
+                </p>
+              </div>
+              <Button asChild variant="link">
+                <Link {...helpLink}>Abrir central de ajuda</Link>
+              </Button>
               <p>Você pode marcar mais de uma opção.</p>
               <div className="journey-choices">
                 {incidentOptions.map((label, i) => (
@@ -399,7 +445,9 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
             </>
           ) : step === 1 && incidents.includes(0) ? (
             <>
-              <h1>Como você pagou?</h1>
+              <h1 id="journey-question" tabIndex={-1}>
+                Como você pagou?
+              </h1>
               <Choices
                 options={["Pix", "Outro meio de pagamento", "Não sei"]}
                 value={payment}
@@ -414,7 +462,9 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
             </>
           ) : step < helpQuestionCount(incidents) ? (
             <>
-              <h1>A pessoa está pressionando ou ameaçando você agora?</h1>
+              <h1 id="journey-question" tabIndex={-1}>
+                A pessoa está pressionando ou ameaçando você agora?
+              </h1>
               <Choices
                 options={[
                   "Está fazendo ameaças.",
@@ -434,7 +484,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
             </>
           ) : (
             <>
-              <h1>Seu plano de proteção</h1>
+              <h1 tabIndex={-1}>Seu plano de proteção</h1>
               <p>Vamos por partes. Comece pelo passo mais urgente para a sua situação.</p>
               {safetyNotice(threat) && (
                 <div className="journey-feedback safety-notice" role="status">
@@ -461,14 +511,33 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
                   </label>
                 ))}
               </div>
+              <h2>Guarde os registros, se for seguro</h2>
+              <div className="journey-choices">
+                {evidenceChecks.map((item) => (
+                  <label key={item}>
+                    <input
+                      type="checkbox"
+                      checked={checked.includes(item)}
+                      onChange={(e) =>
+                        setChecked((value) =>
+                          e.target.checked
+                            ? [...value, item]
+                            : value.filter((mark) => mark !== item),
+                        )
+                      }
+                    />
+                    <span>{item}</span>
+                  </label>
+                ))}
+              </div>
               <div className="form-actions">
                 <Button asChild>
-                  <Link to="/ajuda">
-                    Abrir central de ajuda <LifeBuoy />
+                  <Link {...helpLink}>
+                    Abrir central de ajuda <CircleHelp />
                   </Link>
                 </Button>
                 <Button variant="outline" asChild>
-                  <Link to="/">Voltar ao início</Link>
+                  <Link {...homeLink}>Voltar ao início</Link>
                 </Button>
               </div>
             </>
@@ -482,7 +551,7 @@ export function Journey({ invitation = false }: { invitation?: boolean }) {
           </Button>
         )}
         <Button variant="link" asChild>
-          <Link to="/">Sair da jornada</Link>
+          <Link {...homeLink}>Sair da jornada</Link>
         </Button>
       </div>
     </div>

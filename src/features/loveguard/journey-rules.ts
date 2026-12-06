@@ -1,3 +1,6 @@
+export const journeyDescription =
+  "Um passo a passo para reconhecer sinais de golpe, se proteger e buscar ajuda.";
+
 export const practiceFeedback = [
   "Ganhar tempo ajuda você a conferir o pedido por conta própria.",
   "Quando existe pressão para enviar dinheiro, faça uma pausa antes de pagar. Você pode conferir o pedido e conversar com alguém de confiança.",
@@ -28,9 +31,12 @@ export const incidentOptions = [
   "Enviei dinheiro.",
   "Compartilhei uma senha ou um código de verificação.",
   "Informei meus dados pessoais ou os dados do cartão.",
-  "Enviei foto ou vídeo íntimo.",
+  "Enviei uma imagem íntima, recebi uma ameaça de divulgação ou descobri uma publicação.",
   "Abri um link suspeito.",
   "Ainda não sei o que aconteceu.",
+  "Vi uma cobrança ou transferência que não reconheço.",
+  "Perdi o acesso à minha conta.",
+  "Abri um arquivo, instalei um app suspeito ou deixei alguém acessar meu aparelho.",
 ];
 export function toggleIncident(current: number[], next: number) {
   if (next === 5) return current.includes(5) ? [] : [5];
@@ -41,8 +47,9 @@ export function helpQuestionCount(incidents: number[]) {
   return incidents.includes(0) ? 3 : 2;
 }
 export function protectionPlan(incidents: number[], payment: number | undefined) {
-  return [...incidents]
-    .sort((a, b) => a - b)
+  const priority = [8, 0, 6, 7, 1, 2, 3, 4, 5];
+  return priority
+    .filter((n) => incidents.includes(n))
     .map((n) => {
       if (n === 0)
         return payment === 0
@@ -66,7 +73,7 @@ export function protectionPlan(incidents: number[], payment: number | undefined)
         },
         {
           title: "Foto ou vídeo íntimo",
-          text: "Se for seguro, guarde os registros da conversa, das ameaças e do perfil. Use a opção de denúncia da plataforma se houver ameaça ou divulgação. Você pode procurar o Canal de Ajuda da SaferNet para receber orientação.",
+          text: "Se for seguro, guarde os registros da ameaça e do perfil. Se algo já foi publicado, guarde o endereço da publicação e denuncie o conteúdo na plataforma. Você pode pedir orientação ao Canal de Ajuda da SaferNet.",
         },
         {
           title: "Link suspeito",
@@ -75,6 +82,18 @@ export function protectionPlan(incidents: number[], payment: number | undefined)
         {
           title: "Ainda não sei",
           text: "Pause a conversa. Se for seguro, guarde o registro do que aconteceu. A central de ajuda pode orientar você a identificar o primeiro passo.",
+        },
+        {
+          title: "Movimentação desconhecida",
+          text: "Procure seu banco ou serviço de pagamento pelo canal oficial. Informe a movimentação que você não reconhece e peça orientação para proteger a conta e contestar a transação.",
+        },
+        {
+          title: "Recuperar a conta",
+          text: "Use a recuperação de conta ou o suporte oficial do serviço. Se alguém estiver usando sua conta para mandar mensagens, avise seus contatos por outro canal.",
+        },
+        {
+          title: "Proteger o aparelho",
+          text: "Se for seguro, desconecte o aparelho da internet. Use outro aparelho de confiança para falar com seu banco, se necessário, e procure suporte técnico para verificar o dispositivo.",
         },
       ][n];
     })

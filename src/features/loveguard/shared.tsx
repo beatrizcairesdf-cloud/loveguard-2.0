@@ -13,6 +13,7 @@ import {
   X,
   ChevronRight,
   Sprout,
+  ScanFace,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export const navItems = [
   { to: "/simulador", label: "Simulador", icon: MessagesSquare },
   { to: "/desconfiometro", label: "Desconfiômetro", icon: MessageCircleWarning },
   { to: "/privacidade", label: "Proteção de Privacidade", icon: LockKeyhole },
+  { to: "/verificacao", label: "Verificação de Perfis", icon: ScanFace },
   { to: "/ajuda", label: "Central de Ajuda", icon: LifeBuoy },
   { to: "/perfil", label: "Meu Perfil", icon: UserRound },
 ] as const;

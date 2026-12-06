@@ -14,13 +14,13 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   analyzeConversation,
-  profileLevel,
   redactPrivacy,
   reviewPrivacy,
   type Analysis,
 } from "./safety";
 import { DemoNote, PageHeading, Result, riskLabels } from "./shared";
 import { useGuard } from "./context";
+export { Profiles } from "./profiles";
 export function Analyzer() {
   const [text, setText] = useState("");
   const [consent, setConsent] = useState(false);
@@ -334,75 +334,6 @@ export function Privacy() {
           {message}
         </p>
       )}
-    </div>
-  );
-}
-const profileChecks = [
-  "As informações do perfil ou as histórias parecem inconsistentes.",
-  "A pessoa pede dinheiro, transferências ou ajuda financeira.",
-  "Evita persistentemente conversar por canais seguros.",
-  "Pressiona para receber documentos, dados ou conteúdo íntimo.",
-  "Insiste para sair rapidamente do aplicativo de relacionamento.",
-  "Tenta isolar você ou apressa a intimidade.",
-];
-export function Profiles() {
-  const [selected, setSelected] = useState<number[]>([]);
-  const [result, setResult] = useState<Analysis | null>(null);
-  return (
-    <div className="tool-layout">
-      <PageHeading
-        eyebrow="OBSERVE ALÉM DAS APARÊNCIAS"
-        title="Verificação de Perfis"
-        description="Um checklist educativo para refletir sobre comportamentos e respeitar seus limites."
-      />
-      <DemoNote>
-        Esta ferramenta não verifica identidade, não investiga pessoas e não comprova fraude. Marque
-        apenas os comportamentos que você observou.
-      </DemoNote>
-      <div className="check-list">
-        {profileChecks.map((text, i) => (
-          <label key={text}>
-            <input
-              type="checkbox"
-              checked={selected.includes(i)}
-              onChange={(e) => {
-                setSelected((old) => (e.target.checked ? [...old, i] : old.filter((n) => n !== i)));
-                setResult(null);
-              }}
-            />
-            <span>{text}</span>
-          </label>
-        ))}
-      </div>
-      <div className="form-actions">
-        <Button
-          onClick={() =>
-            setResult({
-              level: profileLevel(selected.length),
-              findings: selected.map((i) => ({
-                label: "Indicador observado",
-                excerpt: profileChecks[i] ?? "",
-                weight: 1,
-                advice:
-                  "Proteja seus dados. Se necessário, bloqueie ou denuncie o perfil na própria plataforma.",
-              })),
-            })
-          }
-        >
-          <ScanLine />
-          Conferir indicadores
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setSelected([]);
-            setResult(null);
-          }}
-        >
-          Limpar seleção
-        </Button>
-      </div>
-      {result && <Result result={result} />}
     </div>
   );
 }

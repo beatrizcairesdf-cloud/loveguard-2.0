@@ -34,3 +34,4 @@ use the editor.
 - The current app is a client-only demonstration: deterministic safety rules live in a pure module and must be labeled simulated, because no real AI or account service is connected.
 - Store only explicitly authorized, excerpt-redacted analysis indicators in the in-memory provider; this keeps raw messages and images private and makes session-only retention transparent.
 - Use consent as an enforced argument to conversation analysis, not just a visual checkbox, so every caller must honor the privacy boundary.
+- Profile check outcomes live in the pure module profile-check.ts and never query real links; why: the prototype must stay simulated and private.

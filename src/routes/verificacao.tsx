@@ -5,7 +5,7 @@ export const Route = createFileRoute("/verificacao")({
   head: () =>
     pageMeta(
       "Verificação de Perfis",
-      "Reflita sobre comportamentos e indicadores de risco com um checklist educativo.",
+      "Avalie indicadores públicos de um perfil em uma única tela, com resultados simulados.",
     ),
   component: Profiles,
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CircleHelp } from "lucide-react";
+import { CircleHelp, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoNote, PageHeading } from "./shared";
 const topics = [
@@ -98,6 +98,21 @@ export function Help() {
           </p>
         </section>
       )}
+      <div className="whatsapp-contact">
+        <Button asChild className="whatsapp-button">
+          <a
+            href="https://wa.me/5500000000000"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp — número fictício de demonstração"
+            title="Número fictício de demonstração"
+          >
+            <MessageCircle />
+            WhatsApp
+          </a>
+        </Button>
+        <p>Precisa de ajuda? Entre em contato</p>
+      </div>
     </div>
   );
 }

@@ -1497,7 +1497,7 @@ blockquote {
     left: 0;
     right: 0;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     background: var(--card);
     border-top: 1px solid var(--border);
     z-index: 40;
@@ -1527,6 +1527,8 @@ blockquote {
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 4px;
+    background: color-mix(in srgb, var(--brand-wine) 10%, var(--card));
+    border-radius: 10px;
   }
   .page-heading h1 {
     font-size: 1.8125rem;
@@ -1803,6 +1805,30 @@ blockquote {
   margin-top: 28px;
   border-top: 1px solid var(--border);
   padding-top: 20px;
+}
+.whatsapp-contact {
+  display: flex;
+  width: fit-content;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 24px;
+}
+.whatsapp-button {
+  background: #25d366;
+  border-color: #25d366;
+  color: #fff;
+}
+.whatsapp-button:hover {
+  background: #1ebe5d;
+  border-color: #1ebe5d;
+  color: #fff;
+}
+.whatsapp-contact p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  text-align: center;
 }
 @media (max-width: 760px) {
   .journey-path {

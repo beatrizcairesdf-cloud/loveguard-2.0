@@ -150,7 +150,7 @@ export function Shell({ children, demoScreen }: { children: ReactNode; demoScree
       </div>
       <nav className="mobile-nav" aria-label="Menu principal">
         {sidebarItems
-          .filter((item) => item.to !== "/privacidade")
+          .filter((item) => item.to !== "/privacidade" && item.to !== "/desconfiometro")
           .map((item) => {
             const Icon = item.to === "/desconfiometro" ? Shield : item.icon;
             const label = {
